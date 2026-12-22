@@ -377,7 +377,7 @@ button:enabled { cursor: pointer; }
   flex-direction: column;
   width: min(86rem, calc(100% - 3rem));
   max-width: none;
-  height: auto;
+  height: fit-content;
   max-height: calc(100dvh - 3rem);
   margin: auto;
   padding: 0;
