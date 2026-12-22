@@ -117,7 +117,7 @@ export default function Backstage({
             <p className="text-xs bs-muted">Lucky Draw</p>
           </div>
         </div>
-        <nav className="col-span-2 grid grid-cols-3 gap-0.5 md:flex md:flex-col">
+        <nav className="bs-tabs col-span-2 grid grid-cols-3 gap-0.5 md:flex md:flex-col">
           {nav.map((n) => (
             <button
               key={n.id}
@@ -357,7 +357,7 @@ type Filter = "all" | "eligible" | "drawn";
 const PAGE = 10;
 const FILTERS: [Filter, string][] = [
   ["all", "ทั้งหมด"],
-  ["eligible", "ยังไม่ได้จับ"],
+  ["eligible", "ยังไม่จับ"],
   ["drawn", "จับแล้ว"],
 ];
 
@@ -581,7 +581,7 @@ function ParticipantsPage({ state, setState, ask }: PageProps) {
 
       <PageHeader
         title="ผู้ร่วมงาน"
-        desc="เพิ่มผู้ร่วมงานอย่างน้อย 3 คนจาก Excel หรือเพิ่มทีละคน ทุกคนนำของขวัญมาคนละ 1 ชิ้น"
+        desc="อย่างน้อย 3 คน · ทุกคนนำของขวัญมา 1 ชิ้น"
       >
         <Menu
           items={[
@@ -639,8 +639,7 @@ function ParticipantsPage({ state, setState, ask }: PageProps) {
       </div>
       {locked && (
         <p className="mb-4 text-sm bs-muted">
-          ล็อกรายชื่อเมื่อเริ่มจับฉลาก หากต้องการเริ่มใหม่
-          ให้ส่งออกผลแล้วล้างผลจับฉลากในหน้าตั้งค่า
+          ล็อกรายชื่อแล้ว · ล้างผลจับฉลากในตั้งค่าเพื่อเริ่มใหม่
         </p>
       )}
 
@@ -759,12 +758,12 @@ function ParticipantsPage({ state, setState, ask }: PageProps) {
           </div>
         ) : (
           <>
-            <div className="flex flex-wrap items-center gap-3 border-b border-[var(--bs-border)] p-3">
-              <div className="relative min-w-[220px] flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--bs-subtle)]" />
+            <div className="flex items-center gap-2 border-b border-[var(--bs-border)] p-3 sm:gap-3">
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-[var(--bs-subtle)]" />
                 <input
-                  className="bs-input pl-9"
-                  placeholder="ค้นหารหัส ชื่อ หรือแผนก"
+                  className="bs-input pl-8 pr-1.5 sm:pr-3"
+                  placeholder="ค้นหา"
                   value={q}
                   onChange={(e) => {
                     setQ(e.target.value);

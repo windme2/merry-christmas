@@ -18,7 +18,7 @@ export const DEFAULT_STATE: AppState = {
     sounds: {
       start: "sparkle",
       spin: "track",
-      reveal: "none",
+      reveal: "chime",
       confirm: "ding",
     },
     volume: 0.8,

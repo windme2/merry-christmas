@@ -644,15 +644,58 @@ button:enabled { cursor: pointer; }
 }
 
 @media (max-width: 767px) {
+  /* tabs sit in their own tray under the header so they read as buttons */
+  .bs-tabs {
+    margin-top: 0.5rem;
+    padding: 0.25rem;
+    border: 1px solid #ffffff1f;
+    border-radius: 0.75rem;
+    background: #ffffff0f;
+    gap: 0.25rem;
+  }
+
   .bs-nav {
     justify-content: center;
     gap: 0.4rem;
-    padding: 0.55rem 0.4rem;
+    padding: 0.55rem 0.3rem;
+    border-radius: 0.55rem;
     font-size: 0.875rem;
   }
 
-  .bs-nav .bs-count {
+  /* beats the desktop `margin-left: auto` below, so label and number stay together */
+  .bs-side .bs-nav .bs-count {
     margin-left: 0;
+  }
+
+  .bs-side .bs-nav[aria-current="page"] {
+    background: #f5f1ec;
+    color: #1c1917;
+    box-shadow: 0 1px 3px #0006;
+  }
+
+  .bs-side .bs-nav[aria-current="page"] svg,
+  .bs-side .bs-nav[aria-current="page"] .bs-count {
+    color: var(--bs-accent);
+  }
+
+  .bs-seg {
+    flex: none;
+  }
+
+  .bs-seg button {
+    padding: 0 0.6rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .bs-seg {
+    padding: 0.15rem;
+  }
+
+  .bs-seg button {
+    height: 1.9rem;
+    padding: 0 0.4rem;
+    font-size: 0.8125rem;
   }
 }
 
