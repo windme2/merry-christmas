@@ -664,8 +664,8 @@ function ParticipantsPage({ state, setState, ask }: PageProps) {
               addParticipant();
             }}
           >
-            <div className="bs-card mb-4 grid items-end gap-3 p-4 sm:grid-cols-2 xl:grid-cols-[1.2fr_1fr_1fr_8rem_auto]">
-              <label>
+            <div className="bs-card mb-4 grid grid-cols-2 items-end gap-3 p-4 xl:grid-cols-[1.4fr_1fr_1fr_auto]">
+              <label className="col-span-2 xl:col-span-1">
                 <span className="bs-label">ชื่อ-นามสกุล *</span>
                 <input
                   autoFocus
@@ -692,15 +692,7 @@ function ParticipantsPage({ state, setState, ask }: PageProps) {
                   onChange={(e) => setDraft({ ...draft, dept: e.target.value })}
                 />
               </label>
-              <label>
-                <span className="bs-label">รหัส (ไม่บังคับ)</span>
-                <input
-                  className="bs-input"
-                  value={draft.code}
-                  onChange={(e) => setDraft({ ...draft, code: e.target.value })}
-                />
-              </label>
-              <div className="flex gap-2">
+              <div className="col-span-2 flex justify-end gap-2 xl:col-span-1">
                 <button
                   type="button"
                   className="bs-btn bs-btn-ghost"
@@ -808,15 +800,6 @@ function ParticipantsPage({ state, setState, ask }: PageProps) {
                             }
                             onKeyDown={(e) => e.key === "Enter" && saveEdit()}
                           />
-                          <input
-                            className="bs-input mt-1 h-9"
-                            aria-label="รหัส"
-                            placeholder="รหัส (ไม่บังคับ)"
-                            value={editing.code}
-                            onChange={(e) =>
-                              setEditing({ ...editing, code: e.target.value })
-                            }
-                          />
                         </td>
                         <td className="py-2" data-c="pos">
                           <input
@@ -862,7 +845,7 @@ function ParticipantsPage({ state, setState, ask }: PageProps) {
                       <tr key={p.id}>
                         <td className="font-medium wrap-anywhere" data-c="name">
                           {p.name}
-                          <div className="text-xs bs-muted">{p.code}</div>
+                          <div className="hidden text-xs bs-muted lg:block">{p.code}</div>
                         </td>
                         <td className="max-w-72 wrap-anywhere bs-muted" data-c="pos">
                           {p.position || "—"}
@@ -1433,8 +1416,9 @@ function SettingsPage({ state, setState, ask }: PageProps) {
                     <p className="font-medium">{title}</p>
                     <p className="text-sm bs-muted">{desc}</p>
                   </div>
+                  <div className="flex w-full items-center gap-2 sm:w-auto">
                   <select
-                    className="bs-input bs-select h-9 w-48"
+                    className="bs-input bs-select h-9 min-w-0 flex-1 sm:w-48 sm:flex-none"
                     aria-label={`เสียง${title}`}
                     value={value}
                     onChange={(e) =>
@@ -1464,6 +1448,7 @@ function SettingsPage({ state, setState, ask }: PageProps) {
                       <Play />
                     )}
                   </IconBtn>
+                  </div>
                   {value === "custom" && (
                     <SoundFilePicker
                       cue={cue}

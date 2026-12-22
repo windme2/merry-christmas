@@ -377,8 +377,8 @@ button:enabled { cursor: pointer; }
   flex-direction: column;
   width: min(86rem, calc(100% - 3rem));
   max-width: none;
-  height: calc(100dvh - 3rem);
-  max-height: none;
+  height: auto;
+  max-height: calc(100dvh - 3rem);
   margin: auto;
   padding: 0;
   overflow: hidden;
@@ -458,10 +458,10 @@ button:enabled { cursor: pointer; }
 
 .draw-hall-empty {
   display: grid;
-  height: 100%;
+  padding: 3rem 1rem;
   place-items: center;
   color: #57534e;
-  font-size: 1.4rem;
+  font-size: 1.1rem;
 }
 
 /* compact cards: as many columns as fit */
@@ -968,11 +968,11 @@ button:enabled { cursor: pointer; }
 
   .bs-stack tr {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "name act" "pos act" "dept act" "status act";
-    align-items: start;
-    gap: 0.15rem 0.75rem;
-    padding: 0.75rem 1rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+    grid-template-areas: "name name status act" "pos dept dept act";
+    align-items: center;
+    gap: 0.1rem 0.6rem;
+    padding: 0.6rem 1rem;
     border-bottom: 1px solid var(--bs-border);
   }
 
@@ -1000,7 +1000,7 @@ button:enabled { cursor: pointer; }
   .bs-stack td[data-c="name"] { grid-area: name; }
   .bs-stack td[data-c="pos"] { grid-area: pos; font-size: 0.875rem; }
   .bs-stack td[data-c="dept"] { grid-area: dept; font-size: 0.875rem; }
-  .bs-stack td[data-c="status"] { grid-area: status; margin-top: 0.4rem; }
+  .bs-stack td[data-c="status"] { grid-area: status; }
   .bs-stack td[data-c="act"] { grid-area: act; }
 
   /* results rows */
@@ -1032,6 +1032,7 @@ button:enabled { cursor: pointer; }
   .bs-stack tr.is-edit {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "name" "pos" "dept" "act";
+    align-items: start;
     gap: 0.5rem;
   }
 
