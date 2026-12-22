@@ -84,7 +84,7 @@ Use a single stage tab to control the draw.
 
 **How the draw works.** `availableGivers()` in `lib/draw/exchange.ts` works out who each person can still draw by joining two different open chains until the final draw closes one full ring. That leaves a valid completion for every draw order, and the tests walk every order and outcome for groups of 3 to 5. Random numbers come from `crypto.getRandomValues`.
 
-**Lights and star.** `DrawTree.tsx` draws on top of `public/merry-christmas-stage.png` (1672 × 941). If you replace the picture, adjust the tree outline and the star position to match. `WinterCharacters.tsx` sets the edges and pivots of the snowman's arm and the reindeer's head against the same picture. Timing is configurable in `lib/draw/exchange.ts`.
+**Lights and star.** `DrawTree.tsx` draws on top of `public/merry-christmas-stage.webp` (1672 × 941). If you replace the picture, adjust the tree outline and the star position to match. `WinterCharacters.tsx` sets the edges and pivots of the snowman's arm and the reindeer's head against the same picture. Timing is configurable in `lib/draw/exchange.ts`.
 
 ## Where things are
 

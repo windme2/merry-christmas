@@ -83,18 +83,16 @@ export default function Backstage({
   const [tab, setTab] = useState<Tab>("participants");
   const [dialog, ask] = useConfirm();
 
-  const nav: { id: Tab; label: string; icon: ReactNode; count?: number }[] = [
+  const nav: { id: Tab; label: string; icon: ReactNode }[] = [
     {
       id: "participants",
       label: "ผู้ร่วมงาน",
       icon: <Users className="size-[18px]" />,
-      count: state.participants.length,
     },
     {
       id: "results",
       label: "ผลจับฉลาก",
       icon: <Trophy className="size-[18px]" />,
-      count: state.matches.length,
     },
     {
       id: "settings",
@@ -127,15 +125,12 @@ export default function Backstage({
             >
               {n.icon}
               {n.label}
-              {n.count !== undefined && (
-                <span className="bs-count">{n.count}</span>
-              )}
             </button>
           ))}
         </nav>
         <button
           onClick={onBack}
-          className="bs-btn bs-btn-primary col-start-2 row-start-1 md:mt-auto md:w-full"
+          className="bs-btn bs-btn-primary col-start-2 row-start-1 text-xs md:mt-auto md:w-full"
         >
           <ArrowLeft /> กลับหน้าเวที
         </button>
@@ -628,7 +623,7 @@ function ParticipantsPage({ state, setState, ask }: PageProps) {
       </PageHeader>
 
       <div className="mb-6 grid grid-cols-3 gap-3">
-        <Stat label="ผู้ร่วมงานทั้งหมด" value={state.participants.length} />
+        <Stat label="ทั้งหมด" value={state.participants.length} />
         <Stat
           label="ยังไม่ได้จับ"
           value={

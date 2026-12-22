@@ -102,7 +102,7 @@ function Joint({ part }: { part: typeof parts[number] }) {
       sprite.drawImage(scene, -x, -y);
       sprite.restore();
     };
-    scene.src = "/merry-christmas-stage.png";
+    scene.src = "/merry-christmas-stage.webp";
     return () => { scene.onload = null; };
   }, [x, y, path]);
 

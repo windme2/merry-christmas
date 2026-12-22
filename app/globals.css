@@ -31,7 +31,7 @@ button:enabled { cursor: pointer; }
   content: "";
   position: absolute;
   inset: -6%;
-  background: url("/merry-christmas-stage.png") center / cover;
+  background: url("/merry-christmas-stage.webp") center / cover;
   filter: blur(26px) brightness(.48);
 }
 .winter, .event-heading {
@@ -44,7 +44,7 @@ button:enabled { cursor: pointer; }
 .winter {
   pointer-events: none;
   mask-image: linear-gradient(black 91%, transparent);
-  background: url("/merry-christmas-stage.png") center / 100% 100% no-repeat;
+  background: url("/merry-christmas-stage.webp") center / 100% 100% no-repeat;
 }
 .winter-joint, .winter-joint canvas { position: absolute; }
 .winter-joint canvas { inset: 0; width: 100%; height: 100%; }
@@ -415,7 +415,7 @@ button:enabled { cursor: pointer; }
 
 .draw-hall h2 {
   margin-top: 0.2rem;
-  font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
   font-weight: 700;
   line-height: 1.1;
 }
@@ -437,7 +437,7 @@ button:enabled { cursor: pointer; }
 .draw-hall-count b {
   color: #1c1917;
   font-family: var(--font-gauge);
-  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
   font-weight: 700;
 }
 
@@ -449,7 +449,7 @@ button:enabled { cursor: pointer; }
 .draw-hall-body {
   flex: 1;
   min-height: 0;
-  padding: 1.6rem clamp(1.4rem, 3vw, 2.6rem) 2.2rem;
+  padding: 1.2rem clamp(1.2rem, 3vw, 2.4rem) 1.6rem;
   overflow-y: auto;
   background: #e7e5e2;
   scrollbar-color: #00000033 transparent;
@@ -464,31 +464,19 @@ button:enabled { cursor: pointer; }
   font-size: 1.4rem;
 }
 
-/* 3 big columns: guests read this from across the room */
+/* compact cards: as many columns as fit */
 .draw-hall-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.1rem;
-}
-
-@media (max-width: 900px) {
-  .draw-hall-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
-  .draw-hall-grid {
-    grid-template-columns: 1fr;
-  }
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.8rem;
 }
 
 .draw-hall-card {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  padding: 1rem 1.2rem;
-  border-radius: 1rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 0.85rem;
   background: #fff;
   box-shadow: 0 1px 2px #0000000f, 0 6px 18px #0000000d;
   color: #1c1917;
@@ -497,7 +485,7 @@ button:enabled { cursor: pointer; }
 .draw-hall-label {
   display: block;
   color: #913044;
-  font-size: 1rem;
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -506,7 +494,7 @@ button:enabled { cursor: pointer; }
   display: block;
   margin-top: 0.2rem;
   padding-bottom: 0.15em;
-  font-size: clamp(1.2rem, 1.7vw, 1.75rem);
+  font-size: clamp(1rem, 1.2vw, 1.2rem);
   font-weight: 700;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -515,17 +503,17 @@ button:enabled { cursor: pointer; }
 
 .draw-hall-prize {
   margin-top: auto;
-  padding-top: 1rem;
+  padding-top: 0.6rem;
 }
 
 .draw-hall-prize > div {
-  padding-top: 0.9rem;
+  padding-top: 0.55rem;
   border-top: 1px dashed #d6d3d1;
 }
 
 .draw-hall-prize p {
   margin-top: 0.1rem;
-  font-size: 1.3rem;
+  font-size: 1rem;
   font-weight: 600;
   overflow-wrap: anywhere;
   white-space: pre-line;
