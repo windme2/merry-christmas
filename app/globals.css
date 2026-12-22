@@ -639,6 +639,23 @@ button:enabled { cursor: pointer; }
   color: var(--bs-accent);
 }
 
+.bs-nav {
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .bs-nav {
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.4rem;
+    font-size: 0.875rem;
+  }
+
+  .bs-nav .bs-count {
+    margin-left: 0;
+  }
+}
+
 .bs-nav .bs-count {
   margin-left: auto;
   color: var(--bs-subtle);
@@ -905,6 +922,91 @@ button:enabled { cursor: pointer; }
 
 .bs-table tbody tr:hover td {
   background: #1c191705;
+}
+
+/* phones/tablets: rows become stacked cards instead of squeezed columns */
+@media (max-width: 1023px) {
+  .bs-stack,
+  .bs-stack tbody {
+    display: block;
+  }
+
+  .bs-stack thead {
+    display: none;
+  }
+
+  .bs-stack tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name act" "pos act" "dept act" "status act";
+    align-items: start;
+    gap: 0.15rem 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--bs-border);
+  }
+
+  .bs-stack tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .bs-stack td {
+    display: block;
+    min-width: 0;
+    height: auto;
+    padding: 0;
+    border: 0;
+    max-width: none;
+  }
+
+  .bs-stack td:empty {
+    display: none;
+  }
+
+  .bs-stack tbody tr:hover td {
+    background: none;
+  }
+
+  .bs-stack td[data-c="name"] { grid-area: name; }
+  .bs-stack td[data-c="pos"] { grid-area: pos; font-size: 0.875rem; }
+  .bs-stack td[data-c="dept"] { grid-area: dept; font-size: 0.875rem; }
+  .bs-stack td[data-c="status"] { grid-area: status; margin-top: 0.4rem; }
+  .bs-stack td[data-c="act"] { grid-area: act; }
+
+  /* results rows */
+  .bs-stack-results tr {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "no time" "drawer drawer" "giver giver";
+    gap: 0.5rem 0.75rem;
+  }
+
+  .bs-stack-results td[data-c="no"] { grid-area: no; font-weight: 600; }
+  .bs-stack-results td[data-c="no"]::before { content: "#"; }
+  .bs-stack-results td[data-c="time"] {
+    grid-area: time;
+    color: var(--bs-subtle);
+    font-size: 0.8rem;
+    text-align: right;
+  }
+  .bs-stack-results td[data-c="drawer"] { grid-area: drawer; }
+  .bs-stack-results td[data-c="giver"] { grid-area: giver; }
+
+  .bs-stack-results td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--bs-subtle);
+    font-size: 0.75rem;
+  }
+
+  /* inline-edit row: full-width fields, actions underneath */
+  .bs-stack tr.is-edit {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "name" "pos" "dept" "act";
+    gap: 0.5rem;
+  }
+
+  .bs-stack tr.is-edit td {
+    padding: 0 !important;
+  }
 }
 
 /* toggle switch */

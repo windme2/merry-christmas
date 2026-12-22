@@ -789,7 +789,7 @@ function ParticipantsPage({ state, setState, ask }: PageProps) {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="bs-table">
+              <table className="bs-table bs-stack">
                 <thead>
                   <tr>
                     <th>ชื่อ</th>
@@ -802,8 +802,8 @@ function ParticipantsPage({ state, setState, ask }: PageProps) {
                 <tbody>
                   {rows.map((p) =>
                     !locked && editing?.id === p.id ? (
-                      <tr key={p.id}>
-                        <td className="py-2">
+                      <tr key={p.id} className="is-edit">
+                        <td className="py-2" data-c="name">
                           <input
                             autoFocus
                             aria-label="ชื่อ"
@@ -824,7 +824,7 @@ function ParticipantsPage({ state, setState, ask }: PageProps) {
                             }
                           />
                         </td>
-                        <td className="py-2">
+                        <td className="py-2" data-c="pos">
                           <input
                             aria-label="ตำแหน่ง"
                             className="bs-input h-9"
@@ -838,7 +838,7 @@ function ParticipantsPage({ state, setState, ask }: PageProps) {
                             onKeyDown={(e) => e.key === "Enter" && saveEdit()}
                           />
                         </td>
-                        <td className="py-2">
+                        <td className="py-2" data-c="dept">
                           <input
                             aria-label="ฝ่าย / สายงาน"
                             className="bs-input h-9"
@@ -849,8 +849,8 @@ function ParticipantsPage({ state, setState, ask }: PageProps) {
                             onKeyDown={(e) => e.key === "Enter" && saveEdit()}
                           />
                         </td>
-                        <td />
-                        <td>
+                        <td data-c="status" />
+                        <td data-c="act">
                           <div className="flex justify-end gap-1">
                             <IconBtn title="บันทึก" onClick={saveEdit}>
                               <Check />
@@ -866,17 +866,17 @@ function ParticipantsPage({ state, setState, ask }: PageProps) {
                       </tr>
                     ) : (
                       <tr key={p.id}>
-                        <td className="font-medium wrap-anywhere">
+                        <td className="font-medium wrap-anywhere" data-c="name">
                           {p.name}
                           <div className="text-xs bs-muted">{p.code}</div>
                         </td>
-                        <td className="max-w-72 wrap-anywhere bs-muted">
+                        <td className="max-w-72 wrap-anywhere bs-muted" data-c="pos">
                           {p.position || "—"}
                         </td>
-                        <td className="max-w-64 wrap-anywhere bs-muted">
+                        <td className="max-w-64 wrap-anywhere bs-muted" data-c="dept">
                           {p.dept || "—"}
                         </td>
-                        <td className="max-w-[260px]">
+                        <td className="max-w-[260px]" data-c="status">
                           {state.pending?.drawerId === p.id ? (
                             <span className="bs-badge is-live">รอยืนยัน</span>
                           ) : drawn.has(p.id) ? (
@@ -885,7 +885,7 @@ function ParticipantsPage({ state, setState, ask }: PageProps) {
                             <span className="bs-badge is-ok">ยังไม่ได้จับ</span>
                           )}
                         </td>
-                        <td>
+                        <td data-c="act">
                           <div className="flex justify-end gap-1">
                             <IconBtn
                               disabled={locked}
@@ -1135,7 +1135,7 @@ function ResultsPage({ state }: Pick<PageProps, "state">) {
         {!state.matches.length ? (
           <Empty icon={<Gift />} title="ยังไม่มีผลจับฉลากที่ยืนยันแล้ว" />
         ) : (
-          <table className="bs-table">
+          <table className="bs-table bs-stack bs-stack-results">
             <thead>
               <tr>
                 <th>ลำดับ</th>
@@ -1147,10 +1147,16 @@ function ResultsPage({ state }: Pick<PageProps, "state">) {
             <tbody>
               {state.matches.map((m, i) => (
                 <tr key={m.drawerId}>
-                  <td>{i + 1}</td>
-                  <td>{person(m.drawerId)}</td>
-                  <td>{person(m.giverId)}</td>
-                  <td>{timeOf(m.at)}</td>
+                  <td data-c="no">{i + 1}</td>
+                  <td data-c="drawer" data-label="คนจับฉลาก">
+                    {person(m.drawerId)}
+                  </td>
+                  <td data-c="giver" data-label="ได้ของขวัญจาก">
+                    {person(m.giverId)}
+                  </td>
+                  <td data-c="time" className="whitespace-nowrap">
+                    {timeOf(m.at)}
+                  </td>
                 </tr>
               ))}
             </tbody>
