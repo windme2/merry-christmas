@@ -1,0 +1,39 @@
+{
+  "name": "merry-christmas-lucky-draw",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --test tests/exchange.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/anuphan": "^5.3.1",
+    "@fontsource/great-vibes": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "canvas-confetti": "^1.9.4",
+    "framer-motion": "^15.0.2",
+    "lucide-react": "^1.91.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}
