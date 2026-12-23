@@ -22,6 +22,9 @@
 
 # misc
 .DS_Store
+.idea/
+.vscode/
+*.log
 Thumbs.db
 desktop.ini
 *.pem
@@ -37,6 +40,9 @@ yarn-error.log*
 
 # vercel
 .vercel
+
+# browser test artifacts (Playwright MCP)
+.playwright-mcp/
 
 # typescript
 *.tsbuildinfo

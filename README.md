@@ -15,7 +15,8 @@ Merry Christmas is a web app for running a gift-exchange draw at a Christmas par
 **Stage**
 
 - Pick the person drawing from a searchable list, then press **สุ่มรางวัล** (Draw). The lights run three laps to the top in 3.3 seconds and the star glows for another 0.3 seconds before the result appears. The Christmas song keeps playing through the reveal, without looping, until it ends or you press Confirm, instead of switching to a bell and cheer. The built-in song is `public/music/christmas.mp3` (about 2:23); replace the file, or upload your own in Settings, to use a different song.
-- Run it from the keyboard or a presentation remote. Tick the box next to the button to use the Pointer for one draw, then press PageDown, Right, Down, Enter or Space once the name list is closed.
+- While the lights run, guests' names spin through a lit frame like a slot reel, slowing down and stopping on the result.
+- Tick the box next to the button before each draw: **Draw** stays disabled until it is ticked, and the tick clears after every draw. With the box ticked you can also draw from the keyboard or a presentation remote by pressing PageDown, Right, Down, Enter or Space once the name list is closed.
 - Press **ยืนยันผล** (Confirm) before moving on to the next person. The trophy button opens the confirmed results.
 - A snowy village scene with light snowfall, characters beside the tree, sound effects and fireworks.
 
@@ -29,7 +30,7 @@ Merry Christmas is a web app for running a gift-exchange draw at a Christmas par
 
 - **Participants** to add guests one by one, drag in an Excel file, download a sample file, or load 20 sample guests to rehearse.
 - **Results** to review confirmed draws and export them to Excel.
-- **Settings** for the event title and subtitle, a sound for each moment (start, spin, reveal, confirm), volume, your own uploaded sounds, and clearing the results to start a new round with the same guests.
+- **Settings** for the event title and subtitle, a sound for each moment (start, spin, reveal, confirm), volume (50% by default), your own uploaded sounds, and clearing the results to start a new round with the same guests.
 
 ## Tech stack
 
@@ -39,7 +40,7 @@ Merry Christmas is a web app for running a gift-exchange draw at a Christmas par
 | Language | TypeScript |
 | Styling | Tailwind CSS v4 |
 | Animation | Framer Motion, canvas for the lights and star, canvas-confetti for fireworks |
-| Excel | SheetJS (`xlsx`) |
+| Excel | SheetJS (`xlsx` 0.20.3, installed from the official SheetJS CDN) |
 | Testing | Node test runner |
 | Typography | Anuphan, Great Vibes, Instrument Serif |
 
@@ -77,6 +78,14 @@ Use a single stage tab to control the draw.
 ## Notes
 
 **Data lives in the browser.** The guest list, results and settings are saved in localStorage under `merry-christmas-exchange:v1`, and uploaded sounds in IndexedDB. Keep the same address, port and browser profile for the whole event. Data syncs only between tabs of the same origin and profile. Clearing browser data loses the results, so always export first. Data from earlier versions is read without deleting the original.
+
+**Event title.** The first word sits left of the tree and the rest on the right, so `Happy New Year` shows as *Happy* | *New Year*. Latin titles use the Great Vibes script; titles with Thai or other scripts use Anuphan, since Great Vibes has no Thai letters.
+
+**Imports.** Excel and CSV files are limited to 5 MB and 5,000 rows, and each cell is cut to 200 characters.
+
+**SheetJS.** The npm registry stopped at `xlsx` 0.18.5, which has known vulnerabilities, so `package.json` points at the official tarball on `cdn.sheetjs.com`. `pnpm update` and Dependabot do not track it: to upgrade, change the version in the URL.
+
+**Security headers.** `next.config.ts` sends `X-Content-Type-Options`, `X-Frame-Options`, `frame-ancestors 'none'`, `Referrer-Policy` and `Permissions-Policy` on every page.
 
 **Refreshing mid-draw** keeps the person already drawn and the original announcement time. It does not draw again.
 
