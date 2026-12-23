@@ -6,6 +6,8 @@ import {
   Gift,
   Sparkles,
   Check,
+  ChevronsLeft,
+  ChevronsRight,
   Maximize,
   Minimize,
   Settings2,
@@ -14,9 +16,11 @@ import {
   VolumeX,
 } from "lucide-react";
 import {
+  type CSSProperties,
   useEffect,
   useEffectEvent,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -59,6 +63,83 @@ function celebrate(sounds: SoundSettings) {
   return () => confetti.reset();
 }
 
+/** Script font only has Latin letters: Thai (or other) text uses the plain UI font, long text a smaller script. */
+function nameClass(text: string) {
+  if (/[^\u0000-\u024f]/.test(text)) return " custom";
+  return text.length > 12 ? " long" : "";
+}
+
+/** Tick times (ms after start) of the name reel: quick at first, slowing to a stop. */
+function reelSchedule(durationMs: number) {
+  const end = Math.max(1200, durationMs - 300);
+  const times: number[] = [];
+  for (let t = 0; t < end; t += 70 + (t / end) ** 2 * 330) times.push(t);
+  return times;
+}
+
+const REEL_SPAN = 3;
+
+/** Horizontal slot reel: names slide past a lit frame and land on the real result. */
+function NameReel({ names, giverName, startedAt, durationMs }: {
+  names: string[];
+  giverName: string;
+  startedAt: number;
+  durationMs: number;
+}) {
+  const times = useMemo(() => reelSchedule(durationMs), [durationMs]);
+  const order = useMemo(() => {
+    const pool = names.filter((n) => n !== giverName);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = randInt(i + 1);
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.length ? pool : [giverName];
+  }, [names, giverName]);
+  const last = times.length - 1;
+  const [idx, setIdx] = useState(() => {
+    const elapsed = Date.now() - startedAt;
+    return Math.min(last, Math.max(0, times.filter((t) => t <= elapsed).length - 1));
+  });
+  useEffect(() => {
+    const elapsed = Date.now() - startedAt;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    times.forEach((t, k) => {
+      if (t > elapsed) timers.push(setTimeout(() => setIdx(k), t - elapsed));
+    });
+    return () => timers.forEach(clearTimeout);
+  }, [startedAt, times]);
+
+  const gap = idx < last ? times[idx + 1] - times[idx] : 400;
+  const nameAt = (k: number) =>
+    k === last ? giverName : order[((k % order.length) + order.length) % order.length];
+  const items = [];
+  for (let k = idx - REEL_SPAN; k <= idx + REEL_SPAN; k++) {
+    const d = k - idx;
+    const dist = Math.abs(d);
+    items.push(
+      <div
+        key={k}
+        className="name-reel-item"
+        style={{
+          transform: `translateX(calc(var(--w) * ${d}))`,
+          filter: `blur(${Math.min(dist, 2) * 2.4}px)`,
+          opacity: dist === 0 ? 1 : Math.max(0.2, 0.8 - dist * 0.25),
+        }}
+      >
+        <span>{nameAt(k)}</span>
+      </div>,
+    );
+  }
+  return (
+    <div className="name-reel" aria-hidden="true" style={{ "--dur": `${gap}ms` } as CSSProperties}>
+      <div className="name-reel-frame" />
+      <div className="name-reel-track">{items}</div>
+      <ChevronsRight className="name-reel-chev left" />
+      <ChevronsLeft className="name-reel-chev right" />
+    </div>
+  );
+}
+
 export default function Stage({
   state,
   setState,
@@ -89,6 +170,10 @@ export default function Stage({
   const drawer = remaining.find((p) => p.id === (pending?.drawerId ?? state.activeDrawerId));
   const giver = pending && state.participants.find((p) => p.id === pending.giverId);
   const needsSetup = state.participants.length < 3;
+  const rollNames = useMemo(
+    () => state.participants.filter((p) => p.id !== drawer?.id).map((p) => p.name),
+    [state.participants, drawer?.id],
+  );
 
   // All stage tabs and reloads use the same reveal time. Only the initiator plays sound.
   const revealed = !!pending && pending.startedAt === finishedAt;
@@ -206,7 +291,9 @@ export default function Stage({
   };
 
   const eventTitle = state.settings.eventTitle.trim() || DEFAULT_STATE.settings.eventTitle;
-  const isChristmas = eventTitle.toLowerCase() === DEFAULT_STATE.settings.eventTitle.toLowerCase();
+  // The title is split around the tree: first word on the left, the rest on the right.
+  const [titleLeft, ...titleRest] = eventTitle.split(/\s+/);
+  const [leftText, rightText] = titleRest.length ? [titleLeft, titleRest.join(" ")] : ["", eventTitle];
 
   return (
     <main className="stage" data-phase={phase}>
@@ -214,9 +301,11 @@ export default function Stage({
       <section className="stage-frame" aria-label={`${eventTitle} Lucky Draw`}>
         <header className="event-heading">
           <h1>
-            <span className="event-name greeting">Merry</span>{" "}
-            <span className={isChristmas ? "event-name occasion" : "event-name occasion custom"}>
-              {isChristmas ? "Christmas" : eventTitle}
+            {leftText && (
+              <span className={`event-name greeting${nameClass(leftText)}`}>{leftText}</span>
+            )}{" "}
+            <span className={`event-name occasion${nameClass(rightText)}`}>
+              {rightText}
             </span>
           </h1>
           {state.settings.eventSubtitle && <p>{state.settings.eventSubtitle}</p>}
@@ -236,15 +325,20 @@ export default function Stage({
               </div>
             </div>
           ) : phase === "drawing" ? (
-            <div className="drawing-status"><Sparkles /> กำลังจับฉลากให้ {drawer?.name}</div>
+            <div className="drawing-status">
+              <span><Sparkles /> กำลังจับฉลากให้ {drawer?.name}</span>
+              {startedAt !== undefined && !!durationMs && !!giver && (
+                <NameReel names={rollNames} giverName={giver.name} startedAt={startedAt} durationMs={durationMs} />
+              )}
+            </div>
           ) : revealed && drawer && giver ? (
-            <motion.div className="single-winner" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+            <div className="single-winner">
               <span>{drawer.name} จับได้ของขวัญจาก</span>
               <strong>{giver.name}</strong>
               <button type="button" className="glow-btn" onClick={confirmMatch}>
                 <Check /> ยืนยันผล
               </button>
-            </motion.div>
+            </div>
           ) : !remaining.length ? (
             <div className="exchange-controls">
               <span className="stage-status">จับครบทั้ง {drawn.size} คนแล้ว</span>
@@ -253,10 +347,10 @@ export default function Stage({
           ) : (
             <div className="exchange-controls draw-controls">
               <div className="draw-action">
-                <button type="button" className="glow-btn" disabled={!active || !drawer || !!pending} onClick={startDraw}>
+                <button type="button" className="glow-btn" disabled={!active || !drawer || !!pending || !pointerEnabled} onClick={startDraw}>
                   สุ่มรางวัล
                 </button>
-                <label className="pointer-toggle" title="ใช้ Pointer สำหรับการจับครั้งนี้">
+                <label className="pointer-toggle" title="ติ๊กเพื่อเปิด Pointer ก่อน จึงจะกดสุ่มรางวัลได้">
                   <input type="checkbox" aria-label="ใช้ Pointer สำหรับการจับครั้งนี้"
                     checked={pointerEnabled} onChange={(event) => setPointerEnabled(event.target.checked)}
                     onClick={(event) => { if (event.detail) event.currentTarget.blur(); }} />
