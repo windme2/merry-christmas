@@ -28,7 +28,7 @@ class EngineAudio {
 
   createPreview(volume: number) {
     const preview = new EngineAudio(true);
-    preview.setVolume(volume || 0.8);
+    preview.setVolume(volume || 0.5);
     preview.customRaw = new Map(this.customRaw);
     preview.custom = new Map(this.custom);
     preview.ensure();
@@ -65,7 +65,7 @@ class EngineAudio {
   /** the user's own loop speeds up during the draw; the built-in song keeps its tempo */
   private loopFollowsProgress = false;
   private trackRequested = false;
-  private volume = 0.8;
+  private volume = 0.5;
 
   get ready() {
     return this.ctx !== null && this.ctx.state === "running";

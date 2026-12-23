@@ -21,7 +21,7 @@ export const DEFAULT_STATE: AppState = {
       reveal: "chime",
       confirm: "ding",
     },
-    volume: 0.8,
+    volume: 0.5,
     eventTitle: "Merry Christmas",
     eventSubtitle: "Lucky Draw",
   },
