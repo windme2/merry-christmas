@@ -1,6 +1,6 @@
 import type { AppState, Participant } from "./types";
 
-export const FLIGHT_DURATION_MS = 3300;
+export const FLIGHT_DURATION_MS = 5000;
 export const DRAW_DURATION_MS = FLIGHT_DURATION_MS + 300;
 
 export function normalizeParticipantCode(code: string) {

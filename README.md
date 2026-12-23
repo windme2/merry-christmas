@@ -14,7 +14,7 @@ Merry Christmas is a web app for running a gift-exchange draw at a Christmas par
 
 **Stage**
 
-- Pick the person drawing from a searchable list, then press **สุ่มรางวัล** (Draw). The lights run three laps to the top in 3.3 seconds and the star glows for another 0.3 seconds before the result appears. The Christmas song keeps playing through the reveal, without looping, until it ends or you press Confirm, instead of switching to a bell and cheer. The built-in song is `public/music/christmas.mp3` (about 2:23); replace the file, or upload your own in Settings, to use a different song.
+- Pick the person drawing from a searchable list, then press **สุ่มรางวัล** (Draw). The lights run three laps to the top in 5 seconds and the star glows for another 0.3 seconds before the result appears. The Christmas song keeps playing through the reveal, without looping, until it ends or you press Confirm, instead of switching to a bell and cheer. The built-in song is `public/music/christmas.mp3` (about 2:23); replace the file, or upload your own in Settings, to use a different song.
 - While the lights run, guests' names spin through a lit frame like a slot reel, slowing down and stopping on the result.
 - Tick the box next to the button before each draw: **Draw** stays disabled until it is ticked, and the tick clears after every draw. With the box ticked you can also draw from the keyboard or a presentation remote by pressing PageDown, Right, Down, Enter or Space once the name list is closed.
 - Press **ยืนยันผล** (Confirm) before moving on to the next person. The trophy button opens the confirmed results.
