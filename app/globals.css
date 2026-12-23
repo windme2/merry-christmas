@@ -304,12 +304,23 @@ button:enabled { cursor: pointer; }
 .name-reel-chev.right { right: .8em; animation-name: chev-nudge-r; }
 @keyframes chev-nudge { 50% { translate: .18em -50%; } }
 @keyframes chev-nudge-r { 50% { translate: -.18em -50%; } }
+.name-reel-strip {
+  position: absolute; top: 0; bottom: 0; left: 50%;
+  will-change: transform;
+}
 .name-reel-item {
-  position: absolute; top: 0; bottom: 0; left: 50%; width: var(--w); margin-left: calc(var(--w) / -2);
+  position: absolute; top: 0; bottom: 0; width: var(--w); margin-left: calc(var(--w) / -2);
   display: flex; align-items: center; justify-content: center; padding: 0 .6em;
   color: #fff8df; font-style: italic; font-weight: 800; text-shadow: 0 0 10px #ffd27a66;
-  transition: transform var(--dur) linear, filter var(--dur) linear, opacity var(--dur) linear;
 }
+/* frosted glass either side of the frame: neighbours read as blurred without per-frame filters */
+.name-reel-frost {
+  position: absolute; top: 0; bottom: 0; pointer-events: none;
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  background: #22050b33;
+}
+.name-reel-frost.left { left: 0; right: calc(50% + var(--w) / 2); }
+.name-reel-frost.right { right: 0; left: calc(50% + var(--w) / 2); }
 .name-reel-item span { display: block; max-width: 100%; padding-right: .15em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .single-winner strong {
   font-size: clamp(20px, min(8cqw, 4dvh), 42px);

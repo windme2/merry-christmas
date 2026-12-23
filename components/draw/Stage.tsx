@@ -16,7 +16,6 @@ import {
   VolumeX,
 } from "lucide-react";
 import {
-  type CSSProperties,
   useEffect,
   useEffectEvent,
   useLayoutEffect,
@@ -69,24 +68,24 @@ function nameClass(text: string) {
   return text.length > 12 ? " long" : "";
 }
 
-/** Tick times (ms after start) of the name reel: quick at first, slowing to a stop. */
-function reelSchedule(durationMs: number) {
-  const end = Math.max(1200, durationMs - 300);
-  const times: number[] = [];
-  for (let t = 0; t < end; t += 70 + (t / end) ** 2 * 330) times.push(t);
-  return times;
-}
+const REEL_SPAN = 3; // names drawn beyond each side of the frame
+const REEL_SLOTS = 40; // names that pass the frame before it stops on the result
 
-const REEL_SPAN = 3;
+/** Ease-out: full speed at the start, gliding to a stop exactly when the result is revealed. */
+const reelEase = (p: number) => 1 - (1 - p) ** 2.4;
 
-/** Horizontal slot reel: names slide past a lit frame and land on the real result. */
+/**
+ * Horizontal slot reel: names glide past a lit frame and slow smoothly onto the real result.
+ * The strip is rendered once and moved with a single GPU transform each frame (no React
+ * re-render, no per-frame filters), so it stays smooth while the tree lights animate.
+ */
 function NameReel({ names, giverName, startedAt, durationMs }: {
   names: string[];
   giverName: string;
   startedAt: number;
   durationMs: number;
 }) {
-  const times = useMemo(() => reelSchedule(durationMs), [durationMs]);
+  const strip = useRef<HTMLDivElement>(null);
   const order = useMemo(() => {
     const pool = names.filter((n) => n !== giverName);
     for (let i = pool.length - 1; i > 0; i--) {
@@ -95,45 +94,38 @@ function NameReel({ names, giverName, startedAt, durationMs }: {
     }
     return pool.length ? pool : [giverName];
   }, [names, giverName]);
-  const last = times.length - 1;
-  const [idx, setIdx] = useState(() => {
-    const elapsed = Date.now() - startedAt;
-    return Math.min(last, Math.max(0, times.filter((t) => t <= elapsed).length - 1));
-  });
-  useEffect(() => {
-    const elapsed = Date.now() - startedAt;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    times.forEach((t, k) => {
-      if (t > elapsed) timers.push(setTimeout(() => setIdx(k), t - elapsed));
-    });
-    return () => timers.forEach(clearTimeout);
-  }, [startedAt, times]);
+  const runMs = Math.max(1000, durationMs);
 
-  const gap = idx < last ? times[idx + 1] - times[idx] : 400;
-  const nameAt = (k: number) =>
-    k === last ? giverName : order[((k % order.length) + order.length) % order.length];
+  useEffect(() => {
+    let frame = 0;
+    const tick = () => {
+      const p = Math.min(1, Math.max(0, (Date.now() - startedAt) / runMs));
+      const el = strip.current;
+      const slot = el?.firstElementChild?.getBoundingClientRect().width ?? 0; // fractional: no drift over 40 slots
+      if (el) el.style.transform = `translate3d(${-reelEase(p) * REEL_SLOTS * slot}px, 0, 0)`;
+      if (p < 1) frame = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(frame);
+  }, [startedAt, runMs]);
+
   const items = [];
-  for (let k = idx - REEL_SPAN; k <= idx + REEL_SPAN; k++) {
-    const d = k - idx;
-    const dist = Math.abs(d);
+  for (let k = -REEL_SPAN; k <= REEL_SLOTS + REEL_SPAN; k++) {
+    const name = k === REEL_SLOTS ? giverName : order[((k % order.length) + order.length) % order.length];
     items.push(
-      <div
-        key={k}
-        className="name-reel-item"
-        style={{
-          transform: `translateX(calc(var(--w) * ${d}))`,
-          filter: `blur(${Math.min(dist, 2) * 2.4}px)`,
-          opacity: dist === 0 ? 1 : Math.max(0.2, 0.8 - dist * 0.25),
-        }}
-      >
-        <span>{nameAt(k)}</span>
+      <div key={k} className="name-reel-item" style={{ left: `calc(var(--w) * ${k})` }}>
+        <span>{name}</span>
       </div>,
     );
   }
   return (
-    <div className="name-reel" aria-hidden="true" style={{ "--dur": `${gap}ms` } as CSSProperties}>
+    <div className="name-reel" aria-hidden="true">
       <div className="name-reel-frame" />
-      <div className="name-reel-track">{items}</div>
+      <div className="name-reel-track">
+        <div ref={strip} className="name-reel-strip">{items}</div>
+      </div>
+      <div className="name-reel-frost left" />
+      <div className="name-reel-frost right" />
       <ChevronsRight className="name-reel-chev left" />
       <ChevronsLeft className="name-reel-chev right" />
     </div>
