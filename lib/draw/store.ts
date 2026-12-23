@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AppState, Participant } from "./types";
+import type { AppState, Match, Participant } from "./types";
 
 const KEY = "merry-christmas-exchange:v1";
 // Read older installations without deleting their original snapshots.
@@ -41,6 +41,8 @@ function parse(raw: string | null): AppState | null {
     const data = JSON.parse(raw) as Partial<AppState>;
     if (!data || typeof data !== "object") return null;
     const settings = { ...DEFAULT_STATE.settings, ...data.settings };
+    if (typeof settings.eventTitle !== "string") settings.eventTitle = DEFAULT_STATE.settings.eventTitle;
+    if (typeof settings.eventSubtitle !== "string") settings.eventSubtitle = DEFAULT_STATE.settings.eventSubtitle;
     if (/^FTI(?: Christmas)?$/i.test(settings.eventTitle.trim()))
       settings.eventTitle = DEFAULT_STATE.settings.eventTitle;
     settings.sounds = {
@@ -55,12 +57,33 @@ function parse(raw: string | null): AppState | null {
       if (settings.sounds.reveal === "chime") settings.sounds.reveal = "none";
       settings.soundsVersion = 3;
     }
+    const text = (v: unknown, max = 200) => (typeof v === "string" ? v.slice(0, max) : "");
+    settings.eventTitle = settings.eventTitle.slice(0, 100);
+    settings.eventSubtitle = settings.eventSubtitle.slice(0, 200);
+    if (typeof settings.muted !== "boolean") settings.muted = DEFAULT_STATE.settings.muted;
+    settings.volume = Number.isFinite(settings.volume)
+      ? Math.min(1, Math.max(0, settings.volume))
+      : DEFAULT_STATE.settings.volume;
+    const p = data.pending;
+    const pending =
+      p && typeof p === "object" && typeof p.drawerId === "string" && typeof p.giverId === "string"
+      && Number.isFinite(p.startedAt) && Number.isFinite(p.durationMs) && p.durationMs > 0 && p.durationMs <= 60000
+        ? { drawerId: p.drawerId, giverId: p.giverId, startedAt: p.startedAt, durationMs: p.durationMs }
+        : null;
+    const participants: Participant[] = (Array.isArray(data.participants) ? data.participants : [])
+      .filter((p): p is Participant => !!p && typeof p === "object" && typeof p.id === "string" && typeof p.name === "string")
+      .map((p) => ({ id: text(p.id), code: text(p.code), name: text(p.name), position: text(p.position), dept: text(p.dept) }));
+    const matches: Match[] = (Array.isArray(data.matches) ? data.matches : [])
+      .filter((m): m is Match => !!m && typeof m.drawerId === "string" && typeof m.giverId === "string")
+      .map((m) => ({ drawerId: m.drawerId, giverId: m.giverId, at: text(m.at) }));
     return {
       ...DEFAULT_STATE,
       ...data,
       settings,
-      participants: Array.isArray(data.participants) ? data.participants : [],
-      matches: Array.isArray(data.matches) ? data.matches : [],
+      participants,
+      matches,
+      pending,
+      activeDrawerId: typeof data.activeDrawerId === "string" ? data.activeDrawerId : null,
       version: 1,
     };
   } catch {

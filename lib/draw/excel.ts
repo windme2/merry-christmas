@@ -61,7 +61,11 @@ function findCol(header: string[], keys: string[], taken: Set<number>): number {
   return -1;
 }
 
+export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+export const MAX_IMPORT_ROWS = 5000;
+
 async function readRows(file: File) {
+  if (file.size > MAX_IMPORT_BYTES) throw new Error("ไฟล์ใหญ่เกิน 5 MB");
   const isCsv = /\.(csv|txt)$/i.test(file.name);
   const wb = isCsv
     ? XLSX.read(await file.text(), { type: "string", raw: true })
@@ -75,7 +79,8 @@ async function readRows(file: File) {
     blankrows: true,
     range: 0,
   });
-  const rows = grid.map((r) => r.map((c) => String(c ?? "").trim()));
+  if (grid.length > MAX_IMPORT_ROWS + 5) throw new Error(`รองรับสูงสุด ${MAX_IMPORT_ROWS.toLocaleString("th-TH")} แถว`);
+  const rows = grid.map((r) => r.map((c) => String(c ?? "").trim().slice(0, 200)));
   if (rows.length === 0) throw new Error("ชีตนี้ว่างเปล่า");
   return rows;
 }
